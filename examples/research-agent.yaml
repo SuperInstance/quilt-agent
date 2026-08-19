@@ -1,0 +1,55 @@
+id: research-agent
+title: "Research agent"
+description: "Reads a topic, searches the web, summarizes, returns a report."
+version: 0.1.0
+cells:
+  - id: input.topic
+    kind: value
+    value: "What is Quilt?"
+
+  - id: memory.recent
+    kind: value
+    value: []
+
+  - id: memory.findings
+    kind: value
+    value: ""
+
+  - id: tool.search
+    kind: api
+    endpoint: "https://api.search.example/query"
+    method: POST
+
+  - id: tool.llm
+    kind: api
+    endpoint: "https://api.openai.com/v1/chat/completions"
+    method: POST
+
+  - id: reasoning.prompt
+    kind: formula
+    expr: '"You are a research agent. The user asked: " + input.topic'
+
+  - id: reasoning.next_query
+    kind: program
+    code: |
+      const r = await runtime.call('tool.search', { query: runtime.get('input.topic').data });
+      return r.data?.query || 'no result';
+
+  - id: reasoning.summarize
+    kind: program
+    code: |
+      const topic = runtime.get('input.topic').data;
+      const llm = await runtime.call('tool.llm', {
+        prompt: 'Summarize the topic: ' + topic
+      });
+      return llm.data?.text || '';
+
+  - id: output.report
+    kind: program
+    code: "return runtime.get('reasoning.summarize').data;"
+
+  - id: goal.done
+    kind: listener
+    watch: output.report
+    condition: "output.report !== null"
+    action: "console.log('Agent finished:', output.report);"
