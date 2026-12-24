@@ -149,16 +149,20 @@ The agent's whole behavior is one YAML file. The reactive engine handles the orc
 
 ## 🛠️ Develop
 
+The engine's command line is not on npm yet, so build it from the
+[quilt](https://github.com/SuperInstance/quilt) repository, next to this one:
+
 ```bash
 git clone https://github.com/SuperInstance/quilt-agent
-cd quilt-agent
-
-# Open the example
-cat examples/research-agent.yaml
-
-# Run it with the canonical Quilt engine
-npx @quilt/core run examples/research-agent.yaml
+git clone https://github.com/SuperInstance/quilt
+cd quilt
+npm ci && npm run build
+node packages/cli/dist/index.js run ../quilt-agent/examples/research-agent.yaml
 ```
+
+The example runs without keys: the value and formula cells fill in, and the two
+`api` cells show `✗` because the search endpoint is a placeholder and the
+OpenAI call has no key.
 
 ---
 
